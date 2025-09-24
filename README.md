@@ -1,6 +1,6 @@
 # Catppuccin Pallete
 
-This is a personal project to apply the [ catppuccin ](catppuccin.com) color palette to any image, using various algorithms.
+This is a personal project to apply the [catppuccin](https://catppuccin.com/) color palette to any image, using various algorithms.
 Install this project by cloning the repository and installing the necessary packages through uv.
 Run the project by running `uv run main.py [--mode MODE] path/to/img`, where MODE is one of the modes listed below.
 If you don't specify any mode, all algorithms will be run.
