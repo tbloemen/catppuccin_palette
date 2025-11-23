@@ -1,8 +1,11 @@
-from pathlib import Path
 import argparse
+from pathlib import Path
 from time import time
 
-from algorithms import Modes, apply_custom_palette
+import numpy as np
+from PIL import Image
+
+from algorithms import Modes, apply_custom_palette, quantize_palette
 
 
 def run_and_save(
@@ -29,6 +32,12 @@ def main():
         "--mode",
         "-m",
         help=f"The mode you want to use to convert the image.\nOptions: {[mode.name for mode in Modes]}",
+    )
+    parser.add_argument(
+        "--use-image-palette",
+        "-i",
+        action="store_true",
+        help="Use the image's own color palette instead of catppuccin mocha colors.",
     )
     args = parser.parse_args()
 
@@ -74,13 +83,21 @@ def main():
         (17, 17, 27),  # Crust
     ]
 
+    # Determine which palette to use
+    if args.use_image_palette:
+        image = Image.open(image_path).convert("RGB")
+        image_array = np.array(image)
+        palette_to_use = quantize_palette(image_array)
+    else:
+        palette_to_use = catppuccin_mocha
+
     if selected_mode == Modes.ALL:
         for mode in Modes:
             if mode == Modes.ALL:
                 continue
-            run_and_save(image_path, catppuccin_mocha, mode)
+            run_and_save(image_path, palette_to_use, mode)
     else:
-        run_and_save(image_path, catppuccin_mocha, selected_mode)
+        run_and_save(image_path, palette_to_use, selected_mode)
 
 
 if __name__ == "__main__":
