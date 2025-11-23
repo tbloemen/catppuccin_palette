@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 from skimage.exposure import match_histograms
 from skimage.measure import block_reduce
-from sklearn.cluster import KMeans, BisectingKMeans
+from sklearn.cluster import BisectingKMeans, KMeans
 from sklearn.mixture import GaussianMixture
 
 
@@ -17,6 +17,27 @@ class Modes(Enum):
     DITHERING = 4
     GMM = 5
     BISECTING_KMEANS = 6
+
+
+def quantize_palette(
+    image_array: np.ndarray, num_colors: int = 16
+) -> list[tuple[int, int, int]]:
+    pixels = np.array(image_array).reshape(-1, 3)
+
+    # Use a small subsample for large images to speed up clustering
+    if len(pixels) > 100_000:
+        idx = np.random.choice(len(pixels), 100_000, replace=False)
+        pixels_sample = pixels[idx]
+    else:
+        pixels_sample = pixels
+
+    # Perform KMeans clustering
+    kmeans = KMeans(n_clusters=num_colors, n_init="auto")
+    kmeans.fit(pixels_sample)
+
+    # Extract cluster centers as the palette
+    palette = np.clip(kmeans.cluster_centers_, 0, 255)
+    return [(c[0], c[1], c[2]) for c in palette]
 
 
 def find_nearest_color(
