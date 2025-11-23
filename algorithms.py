@@ -93,7 +93,7 @@ def histogram_matching(
 def dithering(
     image_array: np.ndarray,
     custom_palette: list[tuple[int, int, int]],
-    downscale_exp: int = 3,
+    downscale_exp: int = 2,
 ) -> np.ndarray:
     downscale_factor = 2**downscale_exp
     image_array = block_reduce(
